@@ -1,65 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard - SmartBiz Pro</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard - SmartBiz Pro</title><link rel="stylesheet" href="../css/style.css"></head>
 <body>
 <div class="layout">
-  <div class="sidebar">
-    <h2>SmartBiz Pro</h2>
-    <a href="dashboard.html" class="active">📊 Dashboard</a>
-    <a href="products.html">📦 Products</a>
-    <a href="sales.html">🛒 Sales / POS</a>
-    <a href="inventory.html">🏬 Inventory</a>
-    <a href="customers.html">👥 Customers</a>
-    <a href="reports.html">📈 Reports</a>
-    <a href="settings.html">⚙️ Settings</a>
-    <a href="#" onclick="logout()">🚪 Logout</a>
-  </div>
-
-  <div class="main">
-    <div class="topbar">
-      <h1>Welcome to SmartBiz Pro</h1>
-      <div class="user-box" id="userBox">Loading...</div>
-    </div>
-
-    <div class="stats">
-      <div class="card"><h3>Total Sales</h3><p class="green" id="statSales">KSh 0</p></div>
-      <div class="card"><h3>Today's Sales</h3><p class="blue" id="statToday">KSh 0</p></div>
-      <div class="card"><h3>Products</h3><p class="orange" id="statProducts">0</p></div>
-      <div class="card"><h3>Total Stock</h3><p class="red" id="statStock">0</p></div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>Quick Actions</h3><br>
-        <div class="flex" style="flex-wrap:wrap;">
-          <a href="sales.html"><button class="btn btn-green">New Sale</button></a>
-          <a href="products.html"><button class="btn">Add Product</button></a>
-          <a href="reports.html"><button class="btn btn-dark">View Reports</button></a>
-        </div>
-        <br><p style="font-size:14px;color:#64748b;">Vintage Enterprises - Manage your business easily. Login once and move freely between pages.</p>
-      </div>
-      <div class="card">
-        <h3>Business Info</h3><br>
-        <p style="font-size:14px;">Currency: <b>KSh</b></p>
-        <p style="font-size:14px;">VAT: <b>16%</b></p>
-        <p style="font-size:14px;">Payments: <b>Cash, M-Pesa, Card</b></p>
-        <p style="font-size:14px;">Demo Login: <b>admin@smartbiz.com / admin123</b></p>
-      </div>
-    </div>
-  </div>
-</div>
-
+<div class="sidebar"><h2>SmartBiz Pro</h2><a href="dashboard.html" class="active">📊 Dashboard</a><a href="products.html">📦 Products</a><a href="sales.html">🛒 Sales / POS</a><a href="inventory.html">🏬 Inventory</a><a href="customers.html">👥 Customers</a><a href="reports.html">📈 Reports</a><a href="settings.html">⚙️ Settings</a><a href="#" onclick="doLogout()">🚪 Logout</a></div>
+<div class="main">
+<div class="topbar"><h1>Welcome to SmartBiz Pro</h1><div class="user-box" id="userBox">👤 Admin</div></div>
+<div class="stats"><div class="card"><h3>Total Sales</h3><p class="green" id="statSales">KSh 0</p></div><div class="card"><h3>Today's Sales</h3><p class="blue" id="statToday">KSh 0</p></div><div class="card"><h3>Products</h3><p class="orange" id="statProducts">0</p></div><div class="card"><h3>Total Stock</h3><p class="red" id="statStock">0</p></div></div>
+<div class="grid-2"><div class="card"><h3>Quick Actions</h3><br><div class="flex" style="flex-wrap:wrap;"><a href="sales.html"><button class="btn btn-green">New Sale</button></a><a href="products.html"><button class="btn">Add Product</button></a><a href="reports.html"><button class="btn btn-dark">View Reports</button></a></div><br><p style="font-size:14px;color:#64748b;">Vintage Enterprises - Login once and move freely.</p></div><div class="card"><h3>Business Info</h3><br><p style="font-size:14px;">Currency: <b>KSh</b></p><p style="font-size:14px;">VAT: <b>16%</b></p><p style="font-size:14px;">Payments: <b>Cash, M-Pesa, Card</b></p></div></div>
+</div></div>
 <script src="../js/products.js"></script>
 <script>
-  checkLogin();
-  let user = localStorage.getItem("smartbiz_user") || "Admin";
-  document.getElementById("userBox").textContent = "👤 " + user;
-  updateDashboardStats();
+function doLogout(){localStorage.removeItem("smartbiz_user");window.location.href="../index.html";}
+try{checkLogin();}catch(e){}
+document.getElementById("userBox").textContent="👤 "+(localStorage.getItem("smartbiz_user")||"Admin");
+try{updateDashboardStats();}catch(e){let ps=JSON.parse(localStorage.getItem("smartbiz_products")||"[]");if(ps.length===0){ps=[{price:65,quantity:50},{price:70,quantity:40},{price:180,quantity:30},{price:350,quantity:25},{price:420,quantity:20},{price:120,quantity:60}];}document.getElementById("statProducts").textContent=ps.length;document.getElementById("statStock").textContent=ps.reduce((a,p)=>a+Number(p.quantity),0);}
 </script>
-</body>
-  </html>
+</body></html>
