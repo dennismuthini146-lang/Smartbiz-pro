@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h2>SmartBiz Pro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="products.html">📦 Products</a>
+    <a href="sales.html">🛒 Sales / POS</a>
+    <a href="inventory.html">🏬 Inventory</a>
+    <a href="customers.html">👥 Customers</a>
+    <a href="reports.html">📈 Reports</a>
+    <a href="settings.html" class="active">⚙️ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar"><h1>Settings</h1><div class="user-box" id="userBox"></div></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Business Profile</h3><br>
+        <label>Business Name</label>
+        <input id="bizName" value="Vintage Enterprises">
+        <br><br>
+        <label>Currency</label>
+        <select id="currency"><option>KSh - Kenyan Shilling</option></select>
+        <br><br>
+        <label>VAT Rate</label>
+        <select id="vatRate"><option>16%</option></select>
+        <br><br>
+        <button class="btn btn-green" onclick="saveBusiness()">Save Business Info</button>
+        <p id="saveMsg" style="font-size:13px;color:green;margin-top:8px;"></p>
+      </div>
+
+      <div class="card">
+        <h3>Logged In User</h3><br>
+        <p id="currentUser" style="font-size:15px;"></p>
+        <br>
+        <button class="btn btn-red" onclick="logout()">Logout</button>
+        <br><br>
+        <hr><br>
+        <h3 style="color:#dc2626;">Danger Zone</h3><br>
+        <p style="font-size:13px;color:#64748b;">This will delete all products, sales and customers from this browser.</p>
+        <br>
+        <button class="btn btn-red" onclick="resetAll()">Reset All Data</button>
+      </div>
+    </div>
+
+    <br>
+    <div class="card">
+      <h3>About SmartBiz Pro</h3>
+      <p style="font-size:14px;color:#64748b;margin-top:8px;">SmartBiz Pro for Vintage Enterprises. POS with barcode, discount, VAT 16%, Cash / M-Pesa / Card, Hold Sale, Receipt, Stock Check. Reports read POS sales automatically. Login once on the first page, then move freely.</p>
+    </div>
+  </div>
+</div>
+
+<script src="../js/products.js"></script>
+<script>
+  checkLogin();
+  let user = localStorage.getItem("smartbiz_user") || "Admin";
+  document.getElementById("userBox").textContent = "👤 " + user;
+  document.getElementById("currentUser").textContent = "👤 " + user + " (admin@smartbiz.com)";
+  let savedBiz = localStorage.getItem("smartbiz_bizname");
+  if (savedBiz) document.getElementById("bizName").value = savedBiz;
+
+  function saveBusiness() {
+    let name = document.getElementById("bizName").value.trim();
+    localStorage.setItem("smartbiz_bizname", name);
+    document.getElementById("saveMsg").textContent = "Saved! Business name: " + name;
+  }
+  function resetAll() {
+    if (confirm("Are you sure? This deletes ALL data!")) {
+      localStorage.removeItem("smartbiz_products");
+      localStorage.removeItem("smartbiz_sales");
+      localStorage.removeItem("smartbiz_customers");
+      localStorage.removeItem("smartbiz_hold");
+      alert("All data cleared. Refreshing...");
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>
