@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h2>SmartBiz Pro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="products.html">📦 Products</a>
+    <a href="sales.html">🛒 Sales / POS</a>
+    <a href="inventory.html">🏬 Inventory</a>
+    <a href="customers.html">👥 Customers</a>
+    <a href="reports.html" class="active">📈 Reports</a>
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar"><h1>Reports</h1><div class="user-box" id="userBox"></div></div>
+
+    <div class="stats">
+      <div class="card"><h3>Total Sales</h3><p class="green" id="repTotal">KSh 0</p></div>
+      <div class="card"><h3>Today's Sales</h3><p class="blue" id="repToday">KSh 0</p></div>
+      <div class="card"><h3>Cash Sales</h3><p class="orange" id="repCash">KSh 0</p></div>
+      <div class="card"><h3>M-Pesa Sales</h3><p class="red" id="repMpesa">KSh 0</p></div>
+    </div>
+
+    <div class="card">
+      <h3>All Sales - From POS Automatically</h3><br>
+      <div class="flex" style="flex-wrap:wrap;">
+        <button class="btn btn-dark" onclick="filterSales('all')">All</button>
+        <button class="btn btn-green" onclick="filterSales('today')">Today Only</button>
+        <button class="btn btn-red" onclick="clearSales()">Clear All Sales</button>
+      </div>
+      <br>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Date</th><th>Items</th><th>Payment</th><th>VAT</th><th>Total</th></tr></thead>
+        <tbody id="salesTable"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/products.js"></script>
+<script>
+  checkLogin();
+  document.getElementById("userBox").textContent = "👤 " + (localStorage.getItem("smartbiz_user") || "Admin");
+  let currentFilter = 'all';
+  renderReports();
+
+  function renderReports() {
+    let sales = getSales();
+    let total = sales.reduce((s, x) => s + Number(x.total), 0);
+    let today = new Date().toDateString();
+    let todaySales = sales.filter(s => new Date(s.date).toDateString() === today);
+    let todayTotal = todaySales.reduce((s, x) => s + Number(x.total), 0);
+    let cash = sales.filter(s => s.payment === "Cash").reduce((s, x) => s + Number(x.total), 0);
+    let mpesa = sales.filter(s => s.payment === "M-Pesa").reduce((s, x) => s + Number(x.total), 0);
+
+    document.getElementById("repTotal").textContent = formatKSh(total);
+    document.getElementById("repToday").textContent = formatKSh(todayTotal);
+    document.getElementById("repCash").textContent = formatKSh(cash);
+    document.getElementById("repMpesa").textContent = formatKSh(mpesa);
+
+    let list = currentFilter === 'today' ? todaySales : sales;
+    let tbody = document.getElementById("salesTable");
+    tbody.innerHTML = "";
+    if (!list.length) { tbody.innerHTML = "<tr><td colspan='5'>No sales yet. Go to Sales / POS and make a sale, it will appear here automatically.</td></tr>"; return; }
+    list.slice().reverse().forEach(s => {
+      let items = (s.items || []).map(i => i.name + " x" + i.qty).join(", ");
+      let tr = document.createElement("tr");
+      tr.innerHTML = `<td>${new Date(s.date).toLocaleString()}</td><td>${items}</td><td>${s.payment}</td><td>${formatKSh(s.vat || 0)}</td><td><b>${formatKSh(s.total)}</b></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterSales(f) { currentFilter = f; renderReports(); }
+  function clearSales() {
+    if (confirm("Delete all sales reports?")) {
+      localStorage.setItem("smartbiz_sales", JSON.stringify([]));
+      renderReports();
+    }
+  }
+</script>
+</body>
+</html>
