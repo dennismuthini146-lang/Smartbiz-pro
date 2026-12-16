@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="../js/firebase.js"></script>
+<script src="../js/products.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9}
+.top{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between} .top a{color:#fff;text-decoration:none}
+.wrap{padding:14px;max-width:700px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card b{font-size:16px} .card p{margin:4px 0;color:#475569;font-size:14px}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:bold;margin-top:8px}
+.note{font-size:13px;color:#64748b;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><a href="dashboard.html">← Dashboard</a><b>Admin Panel</b><span></span></div>
+<div class="wrap">
+  <h3 style="margin:6px 0">All Users (from Cloud)</h3>
+  <p style="color:#64748b;font-size:14px;margin:0 0 10px">Admin sees Name, Shop, Email, Stats - <b>NEVER passwords</b>. Users appear here after they login once on their own phone.</p>
+  <div id="userList"><p style="text-align:center;color:#94a3b8">Loading users...</p></div>
+  <button class="btn" onclick="loadUsers()">Refresh Users</button>
+  <p class="note" id="statusText"></p>
+</div>
+<script>
+if(localStorage.getItem("smartbiz_logged_in")!=="true"){ window.location.href="../index.html"; }
+if((localStorage.getItem("smartbiz_user_email")||"").toLowerCase()!=="admin@smartbiz.com"){
+  alert("Only Admin can view this page.");
+  window.location.href="dashboard.html";
+}
+function renderUsers(list){
+  var box=document.getElementById("userList");
+  if(!list||list.length===0){ box.innerHTML="<p style='text-align:center;color:#94a3b8'>No users yet in cloud. Ask a user to login once, then tap Refresh.</p>"; return; }
+  box.innerHTML="";
+  list.forEach(function(u){
+    var d=document.createElement("div"); d.className="card";
+    d.innerHTML="<b>"+(u.name||"User")+" • "+(u.shop||"My Shop")+"</b><p>Email: "+(u.email||"")+"<br>Products: "+(u.products||0)+" • Sales: "+(u.salesCount||0)+" • Total Sales: KSh "+Number(u.totalSales||0).toLocaleString()+"<br>Last Seen: "+(u.lastSeen||"")+"</p>";
+    box.appendChild(d);
+  });
+}
+function loadUsers(){
+  document.getElementById("statusText").textContent="Loading from cloud...";
+  var done=false;
+  try{
+    if(typeof cloudDB!=="undefined" && cloudDB){
+      cloudDB.ref("smartbiz_users").once("value").then(function(snap){
+        var val=snap.val()||{};
+        var arr=Object.keys(val).map(function(k){ return val[k]; });
+        arr.sort(function(a,b){ return (b.lastSeen||"").localeCompare(a.lastSeen||""); });
+        renderUsers(arr);
+        document.getElementById("statusText").textContent="Showing "+arr.length+" user(s) from cloud.";
+        done=true;
+      }).catch(function(e){
+        document.getElementById("statusText").textContent="Cloud not connected. Showing local users only.";
+        showLocal();
+      });
+      setTimeout(function(){ if(!done && document.getElementById("statusText").textContent==="Loading from cloud..."){ showLocal(); } }, 4000);
+      return;
+    }
+  }catch(e){}
+  showLocal();
+}
+function showLocal(){
+  try{
+    var users=JSON.parse(localStorage.getItem("smartbiz_all_users")||"[]");
+    var arr=users.map(function(u){ return {name:u.name, shop:u.shop, email:u.email, products:"-", salesCount:"-", totalSales:0, lastSeen:"Local only"}; });
+    renderUsers(arr);
+    document.getElementById("statusText").textContent="Cloud not connected - showing users on this phone only. Check firebase.js values.";
+  }catch(e){ renderUsers([]); }
+}
+loadUsers();
+</script>
+</body>
+</html>
