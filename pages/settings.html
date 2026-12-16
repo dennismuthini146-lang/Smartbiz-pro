@@ -1,18 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Settings - SmartBiz Pro</title><link rel="stylesheet" href="../css/style.css"></head>
-<body>
-<div class="layout">
-<div class="sidebar"><h2>SmartBiz Pro</h2><a href="dashboard.html">📊 Dashboard</a><a href="products.html">📦 Products</a><a href="sales.html">🛒 Sales / POS</a><a href="inventory.html">🏬 Inventory</a><a href="customers.html">👥 Customers</a><a href="reports.html">📈 Reports</a><a href="settings.html" class="active">⚙️ Settings</a><a href="#" onclick="logout()">🚪 Logout</a></div>
-<div class="main">
-<div class="topbar"><h1>Settings</h1><div class="user-box" id="userBox"></div></div>
-<div class="grid-2"><div class="card"><h3>My Shop</h3><br><label>Shop Name</label><input id="bizName" value="Vintage Enterprises"><br><br><label>Currency</label><select><option>KSh - Kenyan Shilling</option></select><br><br><label>VAT</label><select><option>16%</option></select><br><br><button class="btn btn-green" onclick="saveBusiness()">Save</button><p id="saveMsg" style="font-size:13px;color:green;margin-top:8px;"></p></div><div class="card"><h3>My Account</h3><br><p id="currentUser"></p><p id="currentEmail" style="font-size:13px;color:#64748b;"></p><br><button class="btn btn-red" onclick="logout()">Logout</button><br><br><hr><br><h3 style="color:#dc2626;">Danger Zone</h3><br><p style="font-size:13px;">This deletes ONLY your products and sales, not other people's.</p><br><button class="btn btn-red" onclick="resetAll()">Reset My Data Only</button></div></div>
-</div></div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="../js/firebase.js"></script>
 <script src="../js/products.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9}
+.top{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between} .top a{color:#fff;text-decoration:none}
+.wrap{padding:16px;max-width:500px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px;color:#334155} input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px}
+input[readonly]{background:#f1f5f9;color:#64748b}
+.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold;font-size:16px;margin-top:14px}
+.logout{width:100%;padding:13px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-weight:bold;font-size:16px;margin-top:10px}
+.msg{text-align:center;color:#16a34a;font-weight:bold;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><a href="dashboard.html">← Dashboard</a><b>Settings</b><span></span></div>
+<div class="wrap">
+  <div class="card">
+    <h3 style="margin:0">My Shop</h3>
+    <label>Full Name</label><input type="text" id="setName">
+    <label>Shop / Business Name</label><input type="text" id="setShop">
+    <label>Email (cannot change)</label><input type="text" id="setEmail" readonly>
+    <button class="btn" onclick="saveSettings()">Save Changes</button>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0">Shop Info</h3>
+    <p style="color:#64748b;font-size:14px">Currency: <b>KSh</b><br>VAT: <b>16%</b><br>Payments: <b>Cash, M-Pesa, Card</b><br>Your data is separate - other users cannot see your products or sales.</p>
+  </div>
+  <button class="logout" onclick="doLogout()">Logout</button>
+</div>
 <script>
-try{checkLogin();}catch(e){}
-let u=localStorage.getItem("smartbiz_user")||"Admin";let em=localStorage.getItem("smartbiz_user_email")||"admin@smartbiz.com";let shop=localStorage.getItem("smartbiz_shop")||"Vintage Enterprises";document.getElementById("userBox").textContent="👤 "+u;document.getElementById("currentUser").textContent="👤 "+u;document.getElementById("currentEmail").textContent=em;document.getElementById("bizName").value=shop;
-function saveBusiness(){let n=document.getElementById("bizName").value.trim();localStorage.setItem("smartbiz_shop",n);document.getElementById("saveMsg").textContent="Saved! "+n;}
-function resetAll(){if(confirm("Delete ONLY YOUR data?")){localStorage.removeItem(pKey());localStorage.removeItem(sKey());localStorage.removeItem(cKey());alert("Your data cleared!");location.reload();}}
+if(localStorage.getItem("smartbiz_logged_in")!=="true"){ window.location.href="../index.html"; }
+document.getElementById("setName").value=localStorage.getItem("smartbiz_user")||"";
+document.getElementById("setShop").value=localStorage.getItem("smartbiz_shop")||"";
+document.getElementById("setEmail").value=localStorage.getItem("smartbiz_user_email")||"";
+function saveSettings(){
+  var name=document.getElementById("setName").value.trim();
+  var shop=document.getElementById("setShop").value.trim();
+  if(!name||!shop){ alert("Please fill name and shop"); return; }
+  localStorage.setItem("smartbiz_user", name);
+  localStorage.setItem("smartbiz_shop", shop);
+  // Also update in users list so login keeps new name
+  try{
+    var email=(localStorage.getItem("smartbiz_user_email")||"").toLowerCase();
+    var users=JSON.parse(localStorage.getItem("smartbiz_all_users")||"[]");
+    for(var i=0;i<users.length;i++){ if(users[i].email===email){ users[i].name=name; users[i].shop=shop; } }
+    localStorage.setItem("smartbiz_all_users", JSON.stringify(users));
+  }catch(e){}
+  try{ if(typeof syncUserToCloud==="function") syncUserToCloud(); }catch(e){}
+  document.getElementById("msg").textContent="Saved! Your shop name is updated.";
+}
+function doLogout(){
+  localStorage.removeItem("smartbiz_logged_in");
+  localStorage.removeItem("smartbiz_user");
+  localStorage.removeItem("smartbiz_shop");
+  localStorage.removeItem("smartbiz_user_email");
+  window.location.href="../index.html";
+}
 </script>
-</body></html>
+</body>
+</html>
