@@ -11,7 +11,7 @@
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
 .card{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.logo{text-align:center;margin-bottom:12px} .logo h1{margin:0;color:#0f172a;font-size:28px} .logo p{margin:4px 0 0;color:#64748b;font-size:14px}
+.logo{text-align:center} .logo h1{margin:0;color:#0f172a;font-size:28px} .logo p{margin:4px 0 0;color:#64748b;font-size:14px}
 .tabs{display:flex;background:#f1f5f9;border-radius:10px;padding:4px;margin:16px 0} .tabs button{flex:1;border:0;padding:10px;border-radius:8px;cursor:pointer;font-weight:bold} .tabs button.active{background:#0f172a;color:#fff}
 label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px;color:#334155} input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
 .btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
@@ -28,24 +28,16 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px;color:#334
     <button id="tabSignup" onclick="showSignup()">Create Account</button>
   </div>
   <form id="loginForm" onsubmit="doLogin(event)">
-    <label>Email</label>
-    <input type="email" id="loginEmail" placeholder="you@example.com" required>
-    <label>Password</label>
-    <input type="password" id="loginPass" placeholder="Your password" required>
-    <button class="btn" type="submit">Login to My Shop</button>
-    <div id="loginMsg" class="msg"></div>
+    <label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com" required>
+    <label>Password</label><input type="password" id="loginPass" placeholder="Your password" required>
+    <button class="btn" type="submit">Login to My Shop</button><div id="loginMsg" class="msg"></div>
   </form>
   <form id="signupForm" class="hidden" onsubmit="doSignup(event)">
-    <label>Full Name</label>
-    <input type="text" id="suName" placeholder="e.g. Dennis Nthuku" required>
-    <label>Shop / Business Name</label>
-    <input type="text" id="suShop" placeholder="e.g. Vintage Enterprises" required>
-    <label>Email</label>
-    <input type="email" id="suEmail" placeholder="you@example.com" required>
-    <label>Password</label>
-    <input type="password" id="suPass" placeholder="Choose a strong password" required>
-    <button class="btn" type="submit" style="background:#0f172a">Create My Account</button>
-    <div id="signupMsg" class="msg"></div>
+    <label>Full Name</label><input type="text" id="suName" placeholder="e.g. Dennis Nthuku" required>
+    <label>Shop / Business Name</label><input type="text" id="suShop" placeholder="e.g. Vintage Enterprises" required>
+    <label>Email</label><input type="email" id="suEmail" placeholder="you@example.com" required>
+    <label>Password</label><input type="password" id="suPass" placeholder="Choose a strong password" required>
+    <button class="btn" type="submit" style="background:#0f172a">Create My Account</button><div id="signupMsg" class="msg"></div>
   </form>
   <div class="demo"><b>Demo Account</b><br>admin@smartbiz.com / admin123<br><span style="font-size:12px">Your own account = your own separate shop data</span></div>
   <div class="foot">Login once, then move freely between pages. Logout returns here.</div>
@@ -54,18 +46,8 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 4px;color:#334
 if(localStorage.getItem("smartbiz_logged_in")==="true"){ window.location.href="pages/dashboard.html"; }
 function getUsers(){ try{ return JSON.parse(localStorage.getItem("smartbiz_all_users")||"[]"); }catch(e){ return []; } }
 function saveUsers(u){ localStorage.setItem("smartbiz_all_users", JSON.stringify(u)); }
-function showSignup(){
-  document.getElementById("loginForm").classList.add("hidden");
-  document.getElementById("signupForm").classList.remove("hidden");
-  document.getElementById("tabLogin").classList.remove("active");
-  document.getElementById("tabSignup").classList.add("active");
-}
-function showLogin(){
-  document.getElementById("signupForm").classList.add("hidden");
-  document.getElementById("loginForm").classList.remove("hidden");
-  document.getElementById("tabSignup").classList.remove("active");
-  document.getElementById("tabLogin").classList.add("active");
-}
+function showSignup(){ document.getElementById("loginForm").classList.add("hidden"); document.getElementById("signupForm").classList.remove("hidden"); document.getElementById("tabLogin").classList.remove("active"); document.getElementById("tabSignup").classList.add("active"); }
+function showLogin(){ document.getElementById("signupForm").classList.add("hidden"); document.getElementById("loginForm").classList.remove("hidden"); document.getElementById("tabSignup").classList.remove("active"); document.getElementById("tabLogin").classList.add("active"); }
 function loginSuccess(name, shop, email){
   localStorage.setItem("smartbiz_logged_in","true");
   localStorage.setItem("smartbiz_user", name);
@@ -102,4 +84,4 @@ function doLogin(e){
 }
 </script>
 </body>
-      </html>
+</html>
