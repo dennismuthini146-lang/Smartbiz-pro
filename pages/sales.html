@@ -1,33 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sales POS - SmartBiz Pro</title><link rel="stylesheet" href="../css/style.css"></head>
-<body>
-<div class="layout">
-<div class="sidebar"><h2>SmartBiz Pro</h2><a href="dashboard.html">📊 Dashboard</a><a href="products.html">📦 Products</a><a href="sales.html" class="active">🛒 Sales / POS</a><a href="inventory.html">🏬 Inventory</a><a href="customers.html">👥 Customers</a><a href="reports.html">📈 Reports</a><a href="settings.html">⚙️ Settings</a><a href="#" onclick="logout()">🚪 Logout</a></div>
-<div class="main">
-<div class="topbar"><h1>Sales / POS</h1><div class="user-box" id="userBox"></div></div>
-<div class="grid-2">
-<div class="card"><h3>Add to Cart</h3><br><label>Search / Barcode</label><input id="barcodeInput" placeholder="Type barcode or name..." oninput="findProduct()"><br><br><label>Product</label><select id="productSelect"></select><br><br><label>Quantity</label><input id="qtyInput" type="number" value="1" min="1"><br><br><button class="btn btn-green" onclick="addToCart()">Add to Cart</button><p id="stockInfo" style="font-size:13px;color:#64748b;margin-top:8px;"></p></div>
-<div class="card"><h3>Cart</h3><br><div id="cartList"></div><hr><br><p>Subtotal: <b id="subtotal">KSh 0</b></p><p>Discount: <input id="discount" type="number" value="0" oninput="updateTotals()" style="width:100px;"></p><p>VAT 16%: <b id="vat">KSh 0</b></p><h3>Total: <span id="total" class="green">KSh 0</span></h3><br><label>Payment</label><select id="payMethod"><option>Cash</option><option>M-Pesa</option><option>Card</option></select><br><br><label>Cash Given</label><input id="cashGiven" type="number" placeholder="e.g. 1000" oninput="updateTotals()"><p>Change: <b id="change">KSh 0</b></p><br><div class="flex" style="flex-wrap:wrap;"><button class="btn btn-green" onclick="completeSale()">✅ Complete Sale</button><button class="btn btn-orange" onclick="holdSale()">⏸️ Hold</button><button class="btn btn-red" onclick="clearCart()">Clear</button></div><br><div id="receipt" style="display:none;background:#f8fafc;padding:12px;border-radius:8px;font-size:13px;"></div><button id="printBtn" onclick="printReceipt()" style="display:none;margin-top:10px;padding:10px 16px;border:none;border-radius:8px;background:#0f172a;color:white;font-weight:700;cursor:pointer;width:100%;">🖨️ Print Receipt</button></div>
-</div></div></div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POS / Sales - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="../js/firebase.js"></script>
 <script src="../js/products.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9}
+.top{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center} .top a{color:#fff;text-decoration:none}
+.wrap{padding:14px;max-width:700px;margin:0 auto}
+h3{margin:14px 0 8px} .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)} .pcard b{display:block} .pcard span{color:#64748b;font-size:13px}
+.pcard button{width:100%;margin-top:8px;padding:9px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:bold}
+.cart{background:#fff;border-radius:12px;padding:14px;margin-top:10px}
+.cart-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.cart-row button{border:0;background:#fee2e2;color:#dc2626;border-radius:6px;padding:4px 8px}
+select,input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-top:8px}
+.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:bold;font-size:16px;margin-top:12px}
+.btn2{background:#16a34a} .msg{text-align:center;color:#16a34a;font-weight:bold;margin-top:10px}
+@media print{ body *{visibility:hidden} #receipt,#receipt *{visibility:visible} #receipt{position:absolute;left:0;top:0;width:100%;padding:16px} }
+#receipt{display:none;background:#fff;padding:14px;border-radius:10px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="top"><a href="dashboard.html">← Dashboard</a><b>POS - <span id="shopName">My Shop</span></b><span></span></div>
+<div class="wrap">
+  <h3>Products - Tap to Add</h3>
+  <div id="productGrid" class="grid"></div>
+  <div class="cart">
+    <h3 style="margin:0">Cart</h3>
+    <div id="cartItems"><p style="color:#94a3b8">Cart is empty</p></div>
+    <div style="margin-top:10px;font-size:14px">
+      <div style="display:flex;justify-content:space-between"><span>Subtotal</span><b id="subTotal">KSh 0</b></div>
+      <div style="display:flex;justify-content:space-between"><span>VAT 16%</span><b id="vatAmt">KSh 0</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;margin-top:6px"><span>Total</span><b id="grandTotal">KSh 0</b></div>
+    </div>
+    <label style="font-size:13px;font-weight:bold">Payment Method</label>
+    <select id="payMethod"><option value="Cash">Cash</option><option value="M-Pesa">M-Pesa</option><option value="Card">Card</option></select>
+    <label style="font-size:13px;font-weight:bold">Customer Name (Optional)</label>
+    <input type="text" id="custName" placeholder="Walk-in Customer">
+    <button class="btn btn2" onclick="checkout()">Complete Sale & Print Receipt</button>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div id="receipt"></div>
+</div>
 <script>
-try{checkLogin();}catch(e){}
-document.getElementById("userBox").textContent="👤 "+(localStorage.getItem("smartbiz_user")||"Admin");
-let cart=JSON.parse(localStorage.getItem("smartbiz_hold")||"[]");if(cart.length){localStorage.removeItem("smartbiz_hold");alert("Held sale restored!");}
-let lastReceipt="";
-function loadSelect(){let sel=document.getElementById("productSelect");sel.innerHTML="";getProducts().forEach(p=>{let o=document.createElement("option");o.value=p.id;o.textContent=p.name+" - "+formatKSh(p.price)+" (Stock: "+p.quantity+")";sel.appendChild(o);});updateStockInfo();}
-function updateStockInfo(){let p=getProducts().find(x=>x.id==document.getElementById("productSelect").value);if(p)document.getElementById("stockInfo").textContent="Stock: "+p.quantity+" | Price: "+formatKSh(p.price);}
-document.getElementById("productSelect").addEventListener("change",updateStockInfo);
-function findProduct(){let q=document.getElementById("barcodeInput").value.toLowerCase();let f=getProducts().find(p=>p.barcode==q||p.name.toLowerCase().includes(q));if(f)document.getElementById("productSelect").value=f.id;updateStockInfo();}
-function addToCart(){let id=document.getElementById("productSelect").value;let qty=Number(document.getElementById("qtyInput").value)||1;let p=getProducts().find(x=>x.id==id);if(!p)return;if(qty>p.quantity){alert("Not enough stock! Only "+p.quantity+" left.");return;}let ex=cart.find(c=>c.id==id);if(ex)ex.qty+=qty;else cart.push({id:p.id,name:p.name,price:p.price,qty:qty});renderCart();}
-function renderCart(){let d=document.getElementById("cartList");d.innerHTML=cart.length?"":"<p>No items yet</p>";cart.forEach((c,i)=>{d.innerHTML+="<p>"+c.name+" x "+c.qty+" = "+formatKSh(c.price*c.qty)+" <button onclick='removeItem("+i+")' style='color:red;border:none;background:none;cursor:pointer;'>✖</button></p>";});updateTotals();}
-function removeItem(i){cart.splice(i,1);renderCart();}
-function updateTotals(){let sub=cart.reduce((s,c)=>s+c.price*c.qty,0);let disc=Number(document.getElementById("discount").value)||0;let after=Math.max(0,sub-disc);let vat=Math.round(after*0.16);let total=after+vat;document.getElementById("subtotal").textContent=formatKSh(sub);document.getElementById("vat").textContent=formatKSh(vat);document.getElementById("total").textContent=formatKSh(total);let cash=Number(document.getElementById("cashGiven").value)||0;document.getElementById("change").textContent=formatKSh(Math.max(0,cash-total));return{sub,disc,vat,total};}
-function holdSale(){if(!cart.length){alert("Cart empty");return;}localStorage.setItem("smartbiz_hold",JSON.stringify(cart));cart=[];renderCart();alert("Sale held!");}
-function clearCart(){cart=[];renderCart();}
-function completeSale(){if(!cart.length){alert("Cart empty");return;}let t=updateTotals();let ps=getProducts();cart.forEach(c=>{let p=ps.find(x=>x.id==c.id);if(p)p.quantity-=c.qty;});saveProducts(ps);saveSale({date:new Date().toISOString(),items:cart,total:t.total,payment:document.getElementById("payMethod").value,discount:t.disc,vat:t.vat});let shop=localStorage.getItem("smartbiz_shop")||"Vintage Enterprises";let seller=localStorage.getItem("smartbiz_user")||"Admin";lastReceipt="<h2 style='text-align:center;'>"+shop+"</h2><p style='text-align:center;'>SmartBiz Pro Receipt<br>"+new Date().toLocaleString()+"<br>Served by: "+seller+"</p><hr>"+cart.map(c=>c.name+" x "+c.qty+" = "+formatKSh(c.price*c.qty)).join("<br>")+"<hr><p>Subtotal: "+formatKSh(t.sub)+"<br>Discount: "+formatKSh(t.disc)+"<br>VAT 16%: "+formatKSh(t.vat)+"<br><b>Total: "+formatKSh(t.total)+"</b><br>Payment: "+document.getElementById("payMethod").value+"</p><p style='text-align:center;'>Thank you! Karibu Tena!</p>";let r=document.getElementById("receipt");r.style.display="block";r.innerHTML=lastReceipt;document.getElementById("printBtn").style.display="block";cart=[];renderCart();loadSelect();alert("Sale completed! Now tap Print Receipt.");}
-function printReceipt(){if(!lastReceipt){alert("No receipt yet. Complete a sale first.");return;}let w=window.open("","","width=400,height=600");w.document.write("<html><head><title>Receipt</title></head><body style='font-family:Arial;padding:20px;'>"+lastReceipt+"<br><button onclick='window.print()' style='padding:10px 20px;background:black;color:white;border:none;border-radius:8px;'>Print</button></body></html>");w.document.close();}
-loadSelect();renderCart();
+if(localStorage.getItem("smartbiz_logged_in")!=="true"){ window.location.href="../index.html"; }
+document.getElementById("shopName").textContent=localStorage.getItem("smartbiz_shop")||"My Shop";
+var cart=[];
+function renderProducts(){
+  var prods=[]; try{ prods=getProducts(); }catch(e){}
+  var grid=document.getElementById("productGrid");
+  if(prods.length===0){ grid.innerHTML="<p style='color:#94a3b8'>No products yet. Add products first.</p>"; return; }
+  grid.innerHTML="";
+  prods.forEach(function(p){
+    var d=document.createElement("div"); d.className="pcard";
+    d.innerHTML="<b>"+p.name+"</b><span>"+p.category+" • Stock: "+p.quantity+" • KSh "+Number(p.price).toLocaleString()+"</span><button onclick=\"addToCart('"+p.id+"')\">Add +</button>";
+    grid.appendChild(d);
+  });
+}
+function addToCart(id){
+  var prods=getProducts(); var prod=prods.find(function(p){ return String(p.id)===String(id); });
+  if(!prod) return; if(Number(prod.quantity)<=0){ alert("Out of stock"); return; }
+  var found=cart.find(function(c){ return String(c.id)===String(id); });
+  if(found){ if(found.qty>=Number(prod.quantity)){ alert("Not enough stock"); return; } found.qty++; }
+  else{ cart.push({id:prod.id, name:prod.name, price:Number(prod.price), qty:1}); }
+  renderCart();
+}
+function removeFromCart(id){ cart=cart.filter(function(c){ return String(c.id)!==String(id); }); renderCart(); }
+function renderCart(){
+  var box=document.getElementById("cartItems");
+  if(cart.length===0){ box.innerHTML="<p style='color:#94a3b8'>Cart is empty</p>"; }
+  else{ box.innerHTML=""; cart.forEach(function(c){ var row=document.createElement("div"); row.className="cart-row"; row.innerHTML="<span>"+c.name+" x "+c.qty+"</span><span>KSh "+(c.price*c.qty).toLocaleString()+" <button onclick=\"removeFromCart('"+c.id+"')\">X</button></span>"; box.appendChild(row); }); }
+  var sub=0; cart.forEach(function(c){ sub+=c.price*c.qty; });
+  var vat=Math.round(sub*0.16); var total=sub+vat;
+  document.getElementById("subTotal").textContent="KSh "+sub.toLocaleString();
+  document.getElementById("vatAmt").textContent="KSh "+vat.toLocaleString();
+  document.getElementById("grandTotal").textContent="KSh "+total.toLocaleString();
+}
+function checkout(){
+  if(cart.length===0){ alert("Cart is empty"); return; }
+  var prods=getProducts();
+  for(var i=0;i<cart.length;i++){
+    var item=cart[i]; var p=prods.find(function(x){ return String(x.id)===String(item.id); });
+    if(p){ p.quantity=Number(p.quantity)-item.qty; }
+  }
+  saveProducts(prods);
+  var sub=0; cart.forEach(function(c){ sub+=c.price*c.qty; });
+  var vat=Math.round(sub*0.16); var total=sub+vat;
+  var pay=document.getElementById("payMethod").value;
+  var cust=document.getElementById("custName").value||"Walk-in Customer";
+  var sale={items:cart, subtotal:sub, vat:vat, total:total, payment:pay, customer:cust, shop:localStorage.getItem("smartbiz_shop")||"My Shop"};
+  addSale(sale);
+  var shop=localStorage.getItem("smartbiz_shop")||"My Shop";
+  var html="<h2 style='text-align:center;margin:0'>"+shop+"</h2><p style='text-align:center;margin:4px 0'>SmartBiz Pro Receipt</p><p>Customer: "+cust+"<br>Payment: "+pay+"<br>Date: "+new Date().toLocaleString()+"</p><hr>";
+  cart.forEach(function(c){ html+="<div style='display:flex;justify-content:space-between'><span>"+c.name+" x "+c.qty+"</span><span>KSh "+(c.price*c.qty).toLocaleString()+"</span></div>"; });
+  html+="<hr><div style='display:flex;justify-content:space-between'><span>Subtotal</span><span>KSh "+sub.toLocaleString()+"</span></div><div style='display:flex;justify-content:space-between'><span>VAT 16%</span><span>KSh "+vat.toLocaleString()+"</span></div><div style='display:flex;justify-content:space-between;font-weight:bold;font-size:18px'><span>Total</span><span>KSh "+total.toLocaleString()+"</span></div><p style='text-align:center'>Thank you! Come again.</p>";
+  var r=document.getElementById("receipt"); r.innerHTML=html; r.style.display="block";
+  document.getElementById("msg").textContent="Sale completed! Receipt ready below.";
+  cart=[]; renderCart(); renderProducts();
+  setTimeout(function(){ window.print(); }, 500);
+}
+renderProducts(); renderCart();
 </script>
-</body></html>
+</body>
+  </html>
