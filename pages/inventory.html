@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h2>SmartBiz Pro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="products.html">📦 Products</a>
+    <a href="sales.html">🛒 Sales / POS</a>
+    <a href="inventory.html" class="active">🏬 Inventory</a>
+    <a href="customers.html">👥 Customers</a>
+    <a href="reports.html">📈 Reports</a>
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar"><h1>Inventory / Stock</h1><div class="user-box" id="userBox"></div></div>
+
+    <div class="stats">
+      <div class="card"><h3>Total Products</h3><p class="blue" id="statProducts">0</p></div>
+      <div class="card"><h3>Total Stock</h3><p class="green" id="statStock">0</p></div>
+      <div class="card"><h3>Low Stock Items</h3><p class="red" id="lowCount">0</p></div>
+      <div class="card"><h3>Stock Value</h3><p class="orange" id="stockValue">KSh 0</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Stock List - Red = Low Stock (less than 10)</h3><br>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Quantity</th><th>Status</th><th>Add Stock</th></tr></thead>
+        <tbody id="invTable"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/products.js"></script>
+<script>
+  checkLogin();
+  document.getElementById("userBox").textContent = "👤 " + (localStorage.getItem("smartbiz_user") || "Admin");
+  updateDashboardStats();
+  renderInventory();
+
+  function renderInventory() {
+    let products = getProducts();
+    let tbody = document.getElementById("invTable");
+    tbody.innerHTML = "";
+    let low = 0;
+    let value = 0;
+    products.forEach(p => {
+      value += p.price * p.quantity;
+      if (p.quantity < 10) low++;
+      let status = p.quantity == 0 ? "<span style='color:red;font-weight:700;'>OUT OF STOCK</span>" : p.quantity < 10 ? "<span style='color:red;font-weight:700;'>LOW STOCK</span>" : "<span style='color:green;font-weight:700;'>In Stock</span>";
+      let tr = document.createElement("tr");
+      tr.style.background = p.quantity < 10 ? "#fef2f2" : "white";
+      tr.innerHTML = `<td>${p.name}</td><td>${p.category}</td><td>${formatKSh(p.price)}</td><td><b>${p.quantity}</b></td><td>${status}</td><td><button class="btn btn-green" onclick="addStock(${p.id})">+10</button></td>`;
+      tbody.appendChild(tr);
+    });
+    document.getElementById("lowCount").textContent = low;
+    document.getElementById("stockValue").textContent = formatKSh(value);
+  }
+
+  function addStock(id) {
+    let products = getProducts();
+    let p = products.find(x => x.id == id);
+    if (p) p.quantity += 10;
+    saveProducts(products);
+    renderInventory();
+    updateDashboardStats();
+    alert(p.name + " +10 added! New stock: " + p.quantity);
+  }
+</script>
+</body>
+</html>
