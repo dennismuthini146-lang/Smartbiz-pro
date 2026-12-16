@@ -1,23 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard - SmartBiz Pro</title><link rel="stylesheet" href="../css/style.css"></head>
-<body>
-<div class="layout">
-<div class="sidebar"><h2>SmartBiz Pro</h2><a href="dashboard.html" class="active">📊 Dashboard</a><a href="products.html">📦 Products</a><a href="sales.html">🛒 Sales / POS</a><a href="inventory.html">🏬 Inventory</a><a href="customers.html">👥 Customers</a><a href="reports.html">📈 Reports</a><a href="settings.html">⚙️ Settings</a><a href="#" onclick="doLogout()">🚪 Logout</a></div>
-<div class="main">
-<div class="topbar"><h1 id="welcomeTitle">Welcome to SmartBiz Pro</h1><div class="user-box" id="userBox">👤 Admin</div></div>
-<div class="stats"><div class="card"><h3>Total Sales</h3><p class="green" id="statSales">KSh 0</p></div><div class="card"><h3>Today's Sales</h3><p class="blue" id="statToday">KSh 0</p></div><div class="card"><h3>Products</h3><p class="orange" id="statProducts">0</p></div><div class="card"><h3>Total Stock</h3><p class="red" id="statStock">0</p></div></div>
-<div class="grid-2"><div class="card"><h3>Quick Actions</h3><br><div class="flex" style="flex-wrap:wrap;"><a href="sales.html"><button class="btn btn-green">New Sale</button></a><a href="products.html"><button class="btn">Add Product</button></a><a href="reports.html"><button class="btn btn-dark">View Reports</button></a></div><br><p style="font-size:14px;color:#64748b;" id="shopInfo">Vintage Enterprises - Login once and move freely.</p></div><div class="card"><h3>Business Info</h3><br><p style="font-size:14px;">Shop: <b id="shopName">Vintage Enterprises</b></p><p style="font-size:14px;">Currency: <b>KSh</b></p><p style="font-size:14px;">VAT: <b>16%</b></p><p style="font-size:14px;">Payments: <b>Cash, M-Pesa, Card</b></p></div></div>
-</div></div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="../js/firebase.js"></script>
 <script src="../js/products.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9}
+.top{background:#0f172a;color:#fff;padding:16px} .top h1{margin:0;font-size:22px} .top p{margin:4px 0 0;color:#cbd5e1;font-size:14px}
+.wrap{padding:16px;max-width:700px;margin:0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card b{font-size:26px;display:block} .card span{color:#64748b;font-size:13px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu a{background:#fff;border-radius:12px;padding:18px 10px;text-align:center;text-decoration:none;color:#0f172a;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.06);font-size:15px}
+.menu a span{display:block;font-size:22px;margin-bottom:6px}
+.logout{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>SmartBiz Pro</h1>
+  <p>Welcome, <span id="userName">User</span> • <span id="shopName">My Shop</span></p>
+  <p id="userEmail" style="font-size:12px;color:#94a3b8"></p>
+</div>
+<div class="wrap">
+  <div class="stats">
+    <div class="card"><b id="statProducts">0</b><span>Products</span></div>
+    <div class="card"><b id="statStock">0</b><span>Total Stock</span></div>
+    <div class="card"><b id="statSales">0</b><span>Sales Made</span></div>
+    <div class="card"><b id="statTotal">KSh 0</b><span>Total Sales</span></div>
+  </div>
+  <div class="menu">
+    <a href="products.html"><span>📦</span>Products</a>
+    <a href="sales.html"><span>🛒</span>POS / Sales</a>
+    <a href="inventory.html"><span>📊</span>Inventory</a>
+    <a href="customers.html"><span>👥</span>Customers</a>
+    <a href="reports.html"><span>📈</span>Reports</a>
+    <a href="settings.html"><span>⚙️</span>Settings</a>
+  </div>
+  <a href="admin.html" id="adminLink" style="display:block;text-align:center;margin-top:12px;color:#0f172a;font-size:14px">View Admin Panel (Admin only)</a>
+  <button class="logout" onclick="doLogout()">Logout</button>
+</div>
 <script>
-function doLogout(){localStorage.removeItem("smartbiz_user");localStorage.removeItem("smartbiz_user_email");localStorage.removeItem("smartbiz_shop");window.location.href="../index.html";}
-try{checkLogin();}catch(e){}
-let uname=localStorage.getItem("smartbiz_user")||"Admin";let shop=localStorage.getItem("smartbiz_shop")||"Vintage Enterprises";
-document.getElementById("userBox").textContent="👤 "+uname;
-document.getElementById("welcomeTitle").textContent="Welcome, "+uname;
-document.getElementById("shopName").textContent=shop;
-document.getElementById("shopInfo").textContent=shop+" - You are logged in as "+uname;
-try{updateDashboardStats();}catch(e){let ps=JSON.parse(localStorage.getItem("smartbiz_products")||"[]");document.getElementById("statProducts").textContent=ps.length;}
+if(localStorage.getItem("smartbiz_logged_in")!=="true"){
+  window.location.href="../index.html";
+}
+var userName = localStorage.getItem("smartbiz_user")||"User";
+var shopName = localStorage.getItem("smartbiz_shop")||"My Shop";
+var userEmail = localStorage.getItem("smartbiz_user_email")||"";
+document.getElementById("userName").textContent=userName;
+document.getElementById("shopName").textContent=shopName;
+document.getElementById("userEmail").textContent=userEmail;
+if(userEmail!=="admin@smartbiz.com"){
+  document.getElementById("adminLink").style.display="none";
+}
+function refreshStats(){
+  var prods=[]; var sales=[];
+  try{ prods=getProducts(); }catch(e){}
+  try{ sales=getSales(); }catch(e){}
+  var stock=0; for(var i=0;i<prods.length;i++){ stock+=Number(prods[i].quantity||0); }
+  var total=0; for(var j=0;j<sales.length;j++){ total+=Number(sales[j].total||0); }
+  document.getElementById("statProducts").textContent=prods.length;
+  document.getElementById("statStock").textContent=stock;
+  document.getElementById("statSales").textContent=sales.length;
+  document.getElementById("statTotal").textContent="KSh "+total.toLocaleString();
+  try{ if(typeof syncUserToCloud==="function") syncUserToCloud(); }catch(e){}
+}
+refreshStats();
+function doLogout(){
+  localStorage.removeItem("smartbiz_logged_in");
+  localStorage.removeItem("smartbiz_user");
+  localStorage.removeItem("smartbiz_shop");
+  localStorage.removeItem("smartbiz_user_email");
+  window.location.href="../index.html";
+}
 </script>
-</body></html>
+</body>
+</html>
