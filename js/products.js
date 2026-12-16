@@ -1,24 +1,73 @@
-// SmartBiz Pro - Each user has own data
-let defaultProducts=[
-{id:1,name:"Milk 500ml",category:"Dairy",price:65,quantity:50,barcode:"1001"},
-{id:2,name:"Bread 400g",category:"Bakery",price:70,quantity:40,barcode:"1002"},
-{id:3,name:"Sugar 1kg",category:"Groceries",price:180,quantity:30,barcode:"1003"},
-{id:4,name:"Cooking Oil 1L",category:"Groceries",price:350,quantity:25,barcode:"1004"},
-{id:5,name:"Rice 2kg",category:"Groceries",price:420,quantity:20,barcode:"1005"},
-{id:6,name:"Soap Bar",category:"Household",price:120,quantity:60,barcode:"1006"}];
-function userPrefix(){let e=localStorage.getItem("smartbiz_user_email")||"admin@smartbiz.com";return e.replace(/[^a-z0-9]/gi,"_");}
-function pKey(){return "smartbiz_products_"+userPrefix();}
-function sKey(){return "smartbiz_sales_"+userPrefix();}
-function cKey(){return "smartbiz_customers_"+userPrefix();}
-function getProducts(){let s=localStorage.getItem(pKey());if(s)return JSON.parse(s);let old=localStorage.getItem("smartbiz_products");if(old && userPrefix()==="admin_smartbiz_com"){localStorage.setItem(pKey(),old);return JSON.parse(old);}localStorage.setItem(pKey(),JSON.stringify(defaultProducts));return defaultProducts;}
-function saveProducts(p){localStorage.setItem(pKey(),JSON.stringify(p));}
-function getSales(){let s=localStorage.getItem(sKey());if(s)return JSON.parse(s);let old=localStorage.getItem("smartbiz_sales");if(old && userPrefix()==="admin_smartbiz_com"){localStorage.setItem(sKey(),old);return JSON.parse(old);}return [];}
-function saveSale(sale){let s=getSales();s.push(sale);localStorage.setItem(sKey(),JSON.stringify(s));}
-function getCustomers(){let s=localStorage.getItem(cKey());return s?JSON.parse(s):[];}
-function saveCustomers(l){localStorage.setItem(cKey(),JSON.stringify(l));}
-function formatKSh(n){return "KSh "+Number(n).toLocaleString();}
-function checkLogin(){if(!localStorage.getItem("smartbiz_user")){window.location.href="../index.html";}}
-function logout(){localStorage.removeItem("smartbiz_user");localStorage.removeItem("smartbiz_user_email");localStorage.removeItem("smartbiz_shop");window.location.href="../index.html";}
-function renderProductsTable(){let tb=document.getElementById("productsTable");if(!tb)return;let ps=getProducts();let sr=document.getElementById("searchProduct");let q=sr?sr.value.toLowerCase():"";tb.innerHTML="";ps.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{let tr=document.createElement("tr");tr.innerHTML="<td>"+p.name+"</td><td>"+p.category+"</td><td>"+formatKSh(p.price)+"</td><td>"+p.quantity+"</td><td>"+p.barcode+"</td><td><button class='btn btn-red' onclick='deleteProduct("+p.id+")'>Delete</button></td>";tb.appendChild(tr);});}
-function deleteProduct(id){let ps=getProducts().filter(p=>p.id!==id);saveProducts(ps);renderProductsTable();updateDashboardStats();}
-function updateDashboardStats(){let ps=getProducts();let ss=getSales();let total=ss.reduce((a,s)=>a+Number(s.total),0);let today=new Date().toDateString();let todayTotal=ss.filter(s=>new Date(s.date).toDateString()===today).reduce((a,s)=>a+Number(s.total),0);let e1=document.getElementById("statSales");let e2=document.getElementById("statToday");let e3=document.getElementById("statProducts");let e4=document.getElementById("statStock");if(e1)e1.textContent=formatKSh(total);if(e2)e2.textContent=formatKSh(todayTotal);if(e3)e3.textContent=ps.length;if(e4)e4.textContent=ps.reduce((a,p)=>a+Number(p.quantity),0);}
+// SmartBiz Pro - Products & Data - PER USER - Each user sees only their own shop
+function getUserSuffix(){
+  var email = "";
+  try{ email = localStorage.getItem("smartbiz_user_email") || ""; }catch(e){}
+  if(!email) return "guest";
+  return email.replace(/[^a-z0-9]/gi,"_").toLowerCase();
+}
+function productsKey(){ return "smartbiz_products_" + getUserSuffix(); }
+function salesKey(){ return "smartbiz_sales_" + getUserSuffix(); }
+function customersKey(){ return "smartbiz_customers_" + getUserSuffix(); }
+
+function getDemoProducts(){
+  return [
+    {id:"1", name:"【entity-Coca-Cola¦canonical_name=Coca-Cola】 500ml", category:"Drinks", price:80, quantity:60, barcode:"6001"},
+    {id:"2", name:"Bread 400g", category:"Bakery", price:60, quantity:40, barcode:"6002"},
+    {id:"3", name:"Milk 500ml", category:"Dairy", price:70, quantity:50, barcode:"6003"},
+    {id:"4", name:"Sugar 1kg", category:"Groceries", price:160, quantity:30, barcode:"6004"},
+    {id:"5", name:"Rice 2kg", category:"Groceries", price:320, quantity:25, barcode:"6005"},
+    {id:"6", name:"Cooking Oil 1L", category:"Groceries", price:280, quantity:20, barcode:"6006"}
+  ];
+}
+
+function getProducts(){
+  try{
+    var raw = localStorage.getItem(productsKey());
+    if(raw !== null){ return JSON.parse(raw); }
+    var email = (localStorage.getItem("smartbiz_user_email")||"").toLowerCase();
+    var initial = [];
+    if(email === "admin@smartbiz.com"){ initial = getDemoProducts(); }
+    localStorage.setItem(productsKey(), JSON.stringify(initial));
+    return initial;
+  }catch(e){ return []; }
+}
+function saveProducts(list){
+  localStorage.setItem(productsKey(), JSON.stringify(list||[]));
+  try{ if(typeof syncUserToCloud==="function") syncUserToCloud(); }catch(e){}
+}
+function addProduct(p){
+  var list = getProducts();
+  p.id = Date.now().toString();
+  list.push(p);
+  saveProducts(list);
+  return p;
+}
+function updateProduct(id, newData){
+  var list = getProducts();
+  for(var i=0;i<list.length;i++){ if(String(list[i].id)===String(id)){ list[i] = Object.assign({}, list[i], newData); } }
+  saveProducts(list);
+}
+function deleteProduct(id){
+  var list = getProducts().filter(function(p){ return String(p.id)!==String(id); });
+  saveProducts(list);
+}
+function getSales(){
+  try{ var raw = localStorage.getItem(salesKey()); if(raw===null) return []; return JSON.parse(raw); }catch(e){ return []; }
+}
+function saveSales(list){
+  localStorage.setItem(salesKey(), JSON.stringify(list||[]));
+  try{ if(typeof syncUserToCloud==="function") syncUserToCloud(); }catch(e){}
+}
+function addSale(sale){
+  var list = getSales();
+  sale.id = Date.now().toString();
+  sale.date = new Date().toLocaleString();
+  list.push(sale);
+  saveSales(list);
+  return sale;
+}
+function getCustomers(){
+  try{ var raw = localStorage.getItem(customersKey()); if(raw===null) return []; return JSON.parse(raw); }catch(e){ return []; }
+}
+function saveCustomers(list){ localStorage.setItem(customersKey(), JSON.stringify(list||[])); }
+function formatKSh(n){ return "KSh " + Number(n||0).toLocaleString(); }
