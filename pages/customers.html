@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customers - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h2>SmartBiz Pro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="products.html">📦 Products</a>
+    <a href="sales.html">🛒 Sales / POS</a>
+    <a href="inventory.html">🏬 Inventory</a>
+    <a href="customers.html" class="active">👥 Customers</a>
+    <a href="reports.html">📈 Reports</a>
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar"><h1>Customers</h1><div class="user-box" id="userBox"></div></div>
+
+    <div class="card">
+      <h3>Add New Customer</h3><br>
+      <div class="grid-2">
+        <input id="cName" placeholder="Full Name e.g. Dennis Nthuku">
+        <input id="cPhone" placeholder="Phone e.g. 0712345678">
+        <input id="cLocation" placeholder="Location e.g. Athi River">
+        <button class="btn btn-green" onclick="addCustomer()">+ Add Customer</button>
+      </div>
+    </div>
+    <br>
+
+    <div class="card">
+      <h3>All Customers (<span id="custCount">0</span>)</h3><br>
+      <input id="searchCust" placeholder="🔍 Search customer..." oninput="renderCustomers()">
+      <br><br>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Location</th><th>Date Added</th><th>Action</th></tr></thead>
+        <tbody id="custTable"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/products.js"></script>
+<script>
+  checkLogin();
+  document.getElementById("userBox").textContent = "👤 " + (localStorage.getItem("smartbiz_user") || "Admin");
+  renderCustomers();
+
+  function getCustomers() {
+    let s = localStorage.getItem("smartbiz_customers");
+    return s ? JSON.parse(s) : [];
+  }
+  function saveCustomers(list) { localStorage.setItem("smartbiz_customers", JSON.stringify(list)); }
+
+  function addCustomer() {
+    let name = document.getElementById("cName").value.trim();
+    let phone = document.getElementById("cPhone").value.trim();
+    let loc = document.getElementById("cLocation").value.trim();
+    if (!name) { alert("Please enter customer name"); return; }
+    let list = getCustomers();
+    list.push({ id: Date.now(), name: name, phone: phone, location: loc, date: new Date().toLocaleDateString() });
+    saveCustomers(list);
+    document.getElementById("cName").value = "";
+    document.getElementById("cPhone").value = "";
+    document.getElementById("cLocation").value = "";
+    renderCustomers();
+    alert("Customer added!");
+  }
+
+  function renderCustomers() {
+    let list = getCustomers();
+    let q = document.getElementById("searchCust").value.toLowerCase();
+    let tbody = document.getElementById("custTable");
+    tbody.innerHTML = "";
+    document.getElementById("custCount").textContent = list.length;
+    list.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
+      let tr = document.createElement("tr");
+      tr.innerHTML = `<td>${c.name}</td><td>${c.phone}</td><td>${c.location}</td><td>${c.date}</td><td><button class="btn btn-red" onclick="deleteCustomer(${c.id})">Delete</button></td>`;
+      tbody.appendChild(tr);
+    });
+    if (!tbody.innerHTML) tbody.innerHTML = "<tr><td colspan='5'>No customers yet. Add one above.</td></tr>";
+  }
+
+  function deleteCustomer(id) {
+    let list = getCustomers().filter(c => c.id !== id);
+    saveCustomers(list);
+    renderCustomers();
+  }
+</script>
+</body>
+</html>
