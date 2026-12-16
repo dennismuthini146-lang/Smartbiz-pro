@@ -14,8 +14,6 @@
 try{checkLogin();}catch(e){}
 document.getElementById("userBox").textContent="👤 "+(localStorage.getItem("smartbiz_user")||"Admin");
 renderCustomers();
-function getCustomers(){let s=localStorage.getItem("smartbiz_customers");return s?JSON.parse(s):[];}
-function saveCustomers(l){localStorage.setItem("smartbiz_customers",JSON.stringify(l));}
 function addCustomer(){let n=document.getElementById("cName").value.trim();let ph=document.getElementById("cPhone").value.trim();let lo=document.getElementById("cLocation").value.trim();if(!n){alert("Enter name");return;}let l=getCustomers();l.push({id:Date.now(),name:n,phone:ph,location:lo,date:new Date().toLocaleDateString()});saveCustomers(l);renderCustomers();alert("Customer added!");}
 function renderCustomers(){let l=getCustomers();let q=document.getElementById("searchCust").value.toLowerCase();let tb=document.getElementById("custTable");tb.innerHTML="";document.getElementById("custCount").textContent=l.length;l.filter(c=>c.name.toLowerCase().includes(q)).forEach(c=>{let tr=document.createElement("tr");tr.innerHTML="<td>"+c.name+"</td><td>"+c.phone+"</td><td>"+c.location+"</td><td>"+c.date+"</td><td><button class='btn btn-red' onclick='deleteCustomer("+c.id+")'>Delete</button></td>";tb.appendChild(tr);});if(!tb.innerHTML)tb.innerHTML="<tr><td colspan='5'>No customers yet.</td></tr>";}
 function deleteCustomer(id){saveCustomers(getCustomers().filter(c=>c.id!==id));renderCustomers();}
