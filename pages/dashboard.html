@@ -5,15 +5,19 @@
 <div class="layout">
 <div class="sidebar"><h2>SmartBiz Pro</h2><a href="dashboard.html" class="active">📊 Dashboard</a><a href="products.html">📦 Products</a><a href="sales.html">🛒 Sales / POS</a><a href="inventory.html">🏬 Inventory</a><a href="customers.html">👥 Customers</a><a href="reports.html">📈 Reports</a><a href="settings.html">⚙️ Settings</a><a href="#" onclick="doLogout()">🚪 Logout</a></div>
 <div class="main">
-<div class="topbar"><h1>Welcome to SmartBiz Pro</h1><div class="user-box" id="userBox">👤 Admin</div></div>
+<div class="topbar"><h1 id="welcomeTitle">Welcome to SmartBiz Pro</h1><div class="user-box" id="userBox">👤 Admin</div></div>
 <div class="stats"><div class="card"><h3>Total Sales</h3><p class="green" id="statSales">KSh 0</p></div><div class="card"><h3>Today's Sales</h3><p class="blue" id="statToday">KSh 0</p></div><div class="card"><h3>Products</h3><p class="orange" id="statProducts">0</p></div><div class="card"><h3>Total Stock</h3><p class="red" id="statStock">0</p></div></div>
-<div class="grid-2"><div class="card"><h3>Quick Actions</h3><br><div class="flex" style="flex-wrap:wrap;"><a href="sales.html"><button class="btn btn-green">New Sale</button></a><a href="products.html"><button class="btn">Add Product</button></a><a href="reports.html"><button class="btn btn-dark">View Reports</button></a></div><br><p style="font-size:14px;color:#64748b;">Vintage Enterprises - Login once and move freely.</p></div><div class="card"><h3>Business Info</h3><br><p style="font-size:14px;">Currency: <b>KSh</b></p><p style="font-size:14px;">VAT: <b>16%</b></p><p style="font-size:14px;">Payments: <b>Cash, M-Pesa, Card</b></p></div></div>
+<div class="grid-2"><div class="card"><h3>Quick Actions</h3><br><div class="flex" style="flex-wrap:wrap;"><a href="sales.html"><button class="btn btn-green">New Sale</button></a><a href="products.html"><button class="btn">Add Product</button></a><a href="reports.html"><button class="btn btn-dark">View Reports</button></a></div><br><p style="font-size:14px;color:#64748b;" id="shopInfo">Vintage Enterprises - Login once and move freely.</p></div><div class="card"><h3>Business Info</h3><br><p style="font-size:14px;">Shop: <b id="shopName">Vintage Enterprises</b></p><p style="font-size:14px;">Currency: <b>KSh</b></p><p style="font-size:14px;">VAT: <b>16%</b></p><p style="font-size:14px;">Payments: <b>Cash, M-Pesa, Card</b></p></div></div>
 </div></div>
 <script src="../js/products.js"></script>
 <script>
-function doLogout(){localStorage.removeItem("smartbiz_user");window.location.href="../index.html";}
+function doLogout(){localStorage.removeItem("smartbiz_user");localStorage.removeItem("smartbiz_user_email");localStorage.removeItem("smartbiz_shop");window.location.href="../index.html";}
 try{checkLogin();}catch(e){}
-document.getElementById("userBox").textContent="👤 "+(localStorage.getItem("smartbiz_user")||"Admin");
-try{updateDashboardStats();}catch(e){let ps=JSON.parse(localStorage.getItem("smartbiz_products")||"[]");if(ps.length===0){ps=[{price:65,quantity:50},{price:70,quantity:40},{price:180,quantity:30},{price:350,quantity:25},{price:420,quantity:20},{price:120,quantity:60}];}document.getElementById("statProducts").textContent=ps.length;document.getElementById("statStock").textContent=ps.reduce((a,p)=>a+Number(p.quantity),0);}
+let uname=localStorage.getItem("smartbiz_user")||"Admin";let shop=localStorage.getItem("smartbiz_shop")||"Vintage Enterprises";
+document.getElementById("userBox").textContent="👤 "+uname;
+document.getElementById("welcomeTitle").textContent="Welcome, "+uname;
+document.getElementById("shopName").textContent=shop;
+document.getElementById("shopInfo").textContent=shop+" - You are logged in as "+uname;
+try{updateDashboardStats();}catch(e){let ps=JSON.parse(localStorage.getItem("smartbiz_products")||"[]");document.getElementById("statProducts").textContent=ps.length;}
 </script>
 </body></html>
