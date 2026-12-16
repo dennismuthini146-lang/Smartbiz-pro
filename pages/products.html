@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products - SmartBiz Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <h2>SmartBiz Pro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="products.html" class="active">📦 Products</a>
+    <a href="sales.html">🛒 Sales / POS</a>
+    <a href="inventory.html">🏬 Inventory</a>
+    <a href="customers.html">👥 Customers</a>
+    <a href="reports.html">📈 Reports</a>
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Products</h1>
+      <div class="user-box" id="userBox"></div>
+    </div>
+
+    <div class="card">
+      <h3>Add New Product</h3><br>
+      <div class="grid-2">
+        <input id="pName" placeholder="Product Name e.g. Milk 500ml">
+        <input id="pCategory" placeholder="Category e.g. Dairy">
+        <input id="pPrice" type="number" placeholder="Price in KSh e.g. 65">
+        <input id="pQty" type="number" placeholder="Quantity e.g. 50">
+        <input id="pBarcode" placeholder="Barcode e.g. 1007">
+        <button class="btn btn-green" onclick="addNewProduct()">+ Add Product</button>
+      </div>
+    </div>
+    <br>
+
+    <div class="card">
+      <h3>All Products</h3><br>
+      <input id="searchProduct" placeholder="🔍 Search product..." oninput="renderProductsTable()">
+      <br><br>
+      <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Qty</th><th>Barcode</th><th>Action</th></tr></thead>
+        <tbody id="productsTable"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/products.js"></script>
+<script>
+  checkLogin();
+  document.getElementById("userBox").textContent = "👤 " + (localStorage.getItem("smartbiz_user") || "Admin");
+  renderProductsTable();
+
+  function addNewProduct() {
+    let name = document.getElementById("pName").value.trim();
+    let category = document.getElementById("pCategory").value.trim() || "General";
+    let price = Number(document.getElementById("pPrice").value);
+    let qty = Number(document.getElementById("pQty").value);
+    let barcode = document.getElementById("pBarcode").value.trim();
+    if (!name || !price) { alert("Please enter product name and price"); return; }
+    let products = getProducts();
+    products.push({ id: Date.now(), name: name, category: category, price: price, quantity: qty || 0, barcode: barcode || "" });
+    saveProducts(products);
+    document.getElementById("pName").value = "";
+    document.getElementById("pPrice").value = "";
+    document.getElementById("pQty").value = "";
+    document.getElementById("pBarcode").value = "";
+    renderProductsTable();
+    alert("Product added!");
+  }
+</script>
+</body>
+  </html>
