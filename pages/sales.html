@@ -1,152 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sales POS - SmartBiz Pro</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sales POS - SmartBiz Pro</title><link rel="stylesheet" href="../css/style.css"></head>
 <body>
 <div class="layout">
-  <div class="sidebar">
-    <h2>SmartBiz Pro</h2>
-    <a href="dashboard.html">📊 Dashboard</a>
-    <a href="products.html">📦 Products</a>
-    <a href="sales.html" class="active">🛒 Sales / POS</a>
-    <a href="inventory.html">🏬 Inventory</a>
-    <a href="customers.html">👥 Customers</a>
-    <a href="reports.html">📈 Reports</a>
-    <a href="settings.html">⚙️ Settings</a>
-    <a href="#" onclick="logout()">🚪 Logout</a>
-  </div>
-
-  <div class="main">
-    <div class="topbar"><h1>Sales / POS</h1><div class="user-box" id="userBox"></div></div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>Add to Cart</h3><br>
-        <label>Search / Barcode</label>
-        <input id="barcodeInput" placeholder="Type barcode or name..." oninput="findProduct()">
-        <br><br>
-        <label>Product</label>
-        <select id="productSelect"></select>
-        <br><br>
-        <label>Quantity</label>
-        <input id="qtyInput" type="number" value="1" min="1">
-        <br><br>
-        <button class="btn btn-green" onclick="addToCart()">Add to Cart</button>
-        <p id="stockInfo" style="font-size:13px;color:#64748b;margin-top:8px;"></p>
-      </div>
-
-      <div class="card">
-        <h3>Cart</h3><br>
-        <div id="cartList"></div>
-        <hr><br>
-        <p>Subtotal: <b id="subtotal">KSh 0</b></p>
-        <p>Discount (KSh): <input id="discount" type="number" value="0" oninput="updateTotals()" style="width:100px;"></p>
-        <p>VAT 16%: <b id="vat">KSh 0</b></p>
-        <h3>Total: <span id="total" class="green">KSh 0</span></h3>
-        <br>
-        <label>Payment Method</label>
-        <select id="payMethod"><option>Cash</option><option>M-Pesa</option><option>Card</option></select>
-        <br><br>
-        <label>Cash Given (for Cash)</label>
-        <input id="cashGiven" type="number" placeholder="e.g. 1000" oninput="updateTotals()">
-        <p>Change: <b id="change">KSh 0</b></p>
-        <br>
-        <div class="flex" style="flex-wrap:wrap;">
-          <button class="btn btn-green" onclick="completeSale()">✅ Complete Sale</button>
-          <button class="btn btn-orange" onclick="holdSale()">⏸️ Hold Sale</button>
-          <button class="btn btn-red" onclick="clearCart()">Clear</button>
-        </div>
-        <br>
-        <div id="receipt" style="display:none;background:#f8fafc;padding:12px;border-radius:8px;font-size:13px;"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
+<div class="sidebar"><h2>SmartBiz Pro</h2><a href="dashboard.html">📊 Dashboard</a><a href="products.html">📦 Products</a><a href="sales.html" class="active">🛒 Sales / POS</a><a href="inventory.html">🏬 Inventory</a><a href="customers.html">👥 Customers</a><a href="reports.html">📈 Reports</a><a href="settings.html">⚙️ Settings</a><a href="#" onclick="logout()">🚪 Logout</a></div>
+<div class="main">
+<div class="topbar"><h1>Sales / POS</h1><div class="user-box" id="userBox"></div></div>
+<div class="grid-2">
+<div class="card"><h3>Add to Cart</h3><br><label>Search / Barcode</label><input id="barcodeInput" placeholder="Type barcode or name..." oninput="findProduct()"><br><br><label>Product</label><select id="productSelect"></select><br><br><label>Quantity</label><input id="qtyInput" type="number" value="1" min="1"><br><br><button class="btn btn-green" onclick="addToCart()">Add to Cart</button><p id="stockInfo" style="font-size:13px;color:#64748b;margin-top:8px;"></p></div>
+<div class="card"><h3>Cart</h3><br><div id="cartList"></div><hr><br><p>Subtotal: <b id="subtotal">KSh 0</b></p><p>Discount: <input id="discount" type="number" value="0" oninput="updateTotals()" style="width:100px;"></p><p>VAT 16%: <b id="vat">KSh 0</b></p><h3>Total: <span id="total" class="green">KSh 0</span></h3><br><label>Payment</label><select id="payMethod"><option>Cash</option><option>M-Pesa</option><option>Card</option></select><br><br><label>Cash Given</label><input id="cashGiven" type="number" placeholder="e.g. 1000" oninput="updateTotals()"><p>Change: <b id="change">KSh 0</b></p><br><div class="flex" style="flex-wrap:wrap;"><button class="btn btn-green" onclick="completeSale()">✅ Complete Sale</button><button class="btn btn-orange" onclick="holdSale()">⏸️ Hold</button><button class="btn btn-red" onclick="clearCart()">Clear</button></div><br><div id="receipt" style="display:none;background:#f8fafc;padding:12px;border-radius:8px;font-size:13px;"></div></div>
+</div></div></div>
 <script src="../js/products.js"></script>
 <script>
-  checkLogin();
-  document.getElementById("userBox").textContent = "👤 " + (localStorage.getItem("smartbiz_user") || "Admin");
-  let cart = JSON.parse(localStorage.getItem("smartbiz_hold") || "[]");
-  if (cart.length) { localStorage.removeItem("smartbiz_hold"); alert("Held sale restored!"); }
-
-  function loadSelect() {
-    let sel = document.getElementById("productSelect");
-    sel.innerHTML = "";
-    getProducts().forEach(p => {
-      let o = document.createElement("option");
-      o.value = p.id; o.textContent = p.name + " - " + formatKSh(p.price) + " (Stock: " + p.quantity + ")";
-      sel.appendChild(o);
-    });
-    updateStockInfo();
-  }
-  function updateStockInfo() {
-    let p = getProducts().find(x => x.id == document.getElementById("productSelect").value);
-    if (p) document.getElementById("stockInfo").textContent = "Stock available: " + p.quantity + " | Price: " + formatKSh(p.price);
-  }
-  document.getElementById("productSelect").addEventListener("change", updateStockInfo);
-  function findProduct() {
-    let q = document.getElementById("barcodeInput").value.toLowerCase();
-    let found = getProducts().find(p => p.barcode == q || p.name.toLowerCase().includes(q));
-    if (found) document.getElementById("productSelect").value = found.id;
-    updateStockInfo();
-  }
-  function addToCart() {
-    let id = document.getElementById("productSelect").value;
-    let qty = Number(document.getElementById("qtyInput").value) || 1;
-    let p = getProducts().find(x => x.id == id);
-    if (!p) return;
-    if (qty > p.quantity) { alert("Not enough stock! Only " + p.quantity + " left."); return; }
-    let existing = cart.find(c => c.id == id);
-    if (existing) existing.qty += qty; else cart.push({ id: p.id, name: p.name, price: p.price, qty: qty });
-    renderCart();
-  }
-  function renderCart() {
-    let div = document.getElementById("cartList");
-    div.innerHTML = cart.length ? "" : "<p>No items yet</p>";
-    cart.forEach((c, i) => {
-      div.innerHTML += `<p>${c.name} x ${c.qty} = ${formatKSh(c.price * c.qty)} <button onclick="removeItem(${i})" style="color:red;border:none;background:none;cursor:pointer;">✖</button></p>`;
-    });
-    updateTotals();
-  }
-  function removeItem(i) { cart.splice(i, 1); renderCart(); }
-  function updateTotals() {
-    let sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
-    let disc = Number(document.getElementById("discount").value) || 0;
-    let afterDisc = Math.max(0, sub - disc);
-    let vat = Math.round(afterDisc * 0.16);
-    let total = afterDisc + vat;
-    document.getElementById("subtotal").textContent = formatKSh(sub);
-    document.getElementById("vat").textContent = formatKSh(vat);
-    document.getElementById("total").textContent = formatKSh(total);
-    let cash = Number(document.getElementById("cashGiven").value) || 0;
-    document.getElementById("change").textContent = formatKSh(Math.max(0, cash - total));
-    return { sub, disc, vat, total };
-  }
-  function holdSale() {
-    if (!cart.length) { alert("Cart empty"); return; }
-    localStorage.setItem("smartbiz_hold", JSON.stringify(cart));
-    cart = []; renderCart(); alert("Sale held! It will come back when you open POS again.");
-  }
-  function clearCart() { cart = []; renderCart(); }
-  function completeSale() {
-    if (!cart.length) { alert("Cart empty"); return; }
-    let t = updateTotals();
-    let products = getProducts();
-    cart.forEach(c => { let p = products.find(x => x.id == c.id); if (p) p.quantity -= c.qty; });
-    saveProducts(products);
-    saveSale({ date: new Date().toISOString(), items: cart, total: t.total, payment: document.getElementById("payMethod").value, discount: t.disc, vat: t.vat });
-    let r = document.getElementById("receipt");
-    r.style.display = "block";
-    r.innerHTML = "<b>VINTAGE ENTERPRISES</b><br>SmartBiz Pro Receipt<br>" + new Date().toLocaleString() + "<br><hr>" + cart.map(c => c.name + " x " + c.qty + " = " + formatKSh(c.price * c.qty)).join("<br>") + "<br><hr>Total: " + formatKSh(t.total) + "<br>Payment: " + document.getElementById("payMethod").value + "<br>Thank you!";
-    cart = []; renderCart(); loadSelect();
-    alert("Sale completed!");
-  }
-  loadSelect(); renderCart();
+try{checkLogin();}catch(e){}
+document.getElementById("userBox").textContent="👤 "+(localStorage.getItem("smartbiz_user")||"Admin");
+let cart=JSON.parse(localStorage.getItem("smartbiz_hold")||"[]");if(cart.length){localStorage.removeItem("smartbiz_hold");alert("Held sale restored!");}
+function loadSelect(){let sel=document.getElementById("productSelect");sel.innerHTML="";getProducts().forEach(p=>{let o=document.createElement("option");o.value=p.id;o.textContent=p.name+" - "+formatKSh(p.price)+" (Stock: "+p.quantity+")";sel.appendChild(o);});updateStockInfo();}
+function updateStockInfo(){let p=getProducts().find(x=>x.id==document.getElementById("productSelect").value);if(p)document.getElementById("stockInfo").textContent="Stock: "+p.quantity+" | Price: "+formatKSh(p.price);}
+document.getElementById("productSelect").addEventListener("change",updateStockInfo);
+function findProduct(){let q=document.getElementById("barcodeInput").value.toLowerCase();let f=getProducts().find(p=>p.barcode==q||p.name.toLowerCase().includes(q));if(f)document.getElementById("productSelect").value=f.id;updateStockInfo();}
+function addToCart(){let id=document.getElementById("productSelect").value;let qty=Number(document.getElementById("qtyInput").value)||1;let p=getProducts().find(x=>x.id==id);if(!p)return;if(qty>p.quantity){alert("Not enough stock! Only "+p.quantity+" left.");return;}let ex=cart.find(c=>c.id==id);if(ex)ex.qty+=qty;else cart.push({id:p.id,name:p.name,price:p.price,qty:qty});renderCart();}
+function renderCart(){let d=document.getElementById("cartList");d.innerHTML=cart.length?"":"<p>No items yet</p>";cart.forEach((c,i)=>{d.innerHTML+="<p>"+c.name+" x "+c.qty+" = "+formatKSh(c.price*c.qty)+" <button onclick='removeItem("+i+")' style='color:red;border:none;background:none;cursor:pointer;'>✖</button></p>";});updateTotals();}
+function removeItem(i){cart.splice(i,1);renderCart();}
+function updateTotals(){let sub=cart.reduce((s,c)=>s+c.price*c.qty,0);let disc=Number(document.getElementById("discount").value)||0;let after=Math.max(0,sub-disc);let vat=Math.round(after*0.16);let total=after+vat;document.getElementById("subtotal").textContent=formatKSh(sub);document.getElementById("vat").textContent=formatKSh(vat);document.getElementById("total").textContent=formatKSh(total);let cash=Number(document.getElementById("cashGiven").value)||0;document.getElementById("change").textContent=formatKSh(Math.max(0,cash-total));return{sub,disc,vat,total};}
+function holdSale(){if(!cart.length){alert("Cart empty");return;}localStorage.setItem("smartbiz_hold",JSON.stringify(cart));cart=[];renderCart();alert("Sale held!");}
+function clearCart(){cart=[];renderCart();}
+function completeSale(){if(!cart.length){alert("Cart empty");return;}let t=updateTotals();let ps=getProducts();cart.forEach(c=>{let p=ps.find(x=>x.id==c.id);if(p)p.quantity-=c.qty;});saveProducts(ps);saveSale({date:new Date().toISOString(),items:cart,total:t.total,payment:document.getElementById("payMethod").value,discount:t.disc,vat:t.vat});let r=document.getElementById("receipt");r.style.display="block";r.innerHTML="<b>VINTAGE ENTERPRISES</b><br>SmartBiz Pro Receipt<br>"+new Date().toLocaleString()+"<br><hr>"+cart.map(c=>c.name+" x "+c.qty+" = "+formatKSh(c.price*c.qty)).join("<br>")+"<br><hr>Total: "+formatKSh(t.total)+"<br>Payment: "+document.getElementById("payMethod").value+"<br>Thank you!";cart=[];renderCart();loadSelect();alert("Sale completed!");}
+loadSelect();renderCart();
 </script>
-</body>
-</html>
+</body></html>
